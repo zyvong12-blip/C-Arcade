@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ Arcade</title>
+<meta name="claude:search" content="C++ Arcade is a no-account C++ learning site with 15 classes, a quiz for each class and coding games. Also a C++ course or coding games website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1533; --ink2:#17224A; --ink3:#22305E; --line:#2E3E74;
+  --paper:#E8ECFA; --mute:#93A0CC;
+  --gold:#F2B705; --cyan:#3FD0D6; --rose:#FF6B6B; --lime:#8BD450;
+  --r:10px;
+  --sans:'Space Grotesk',system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+:root:not([data-theme="light"]){color-scheme:dark}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --ink:#EEF1FB; --ink2:#FFFFFF; --ink3:#E2E7F8; --line:#C3CCEA;
+    --paper:#16203F; --mute:#5C6A9B; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --ink:#EEF1FB; --ink2:#FFFFFF; --ink3:#E2E7F8; --line:#C3CCEA;
+  --paper:#16203F; --mute:#5C6A9B; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink); color:var(--paper); font-family:var(--sans);
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- shell ---------- */
+#main p{max-width:75ch}
+#shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+#side{
+  background:var(--ink2);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{padding:20px 18px 14px;border-bottom:1px solid var(--line)}
+.brand b{display:block;font-size:19px;letter-spacing:-.4px}
+.brand .strm{color:var(--gold);font-family:var(--mono)}
+.brand small{color:var(--mute);font-size:11.5px;font-family:var(--mono)}
+nav{padding:10px 8px;flex:1;overflow:auto}
+nav button{
+  display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+  padding:9px 11px;border-radius:var(--r);color:var(--mute);font-size:14px;
+}
+nav button:hover{background:var(--ink3);color:var(--paper)}
+nav button[aria-current="true"]{background:var(--ink3);color:var(--paper);box-shadow:inset 3px 0 0 var(--gold)}
+nav .ico{width:18px;text-align:center;font-family:var(--mono);color:var(--gold);font-size:13px}
+nav hr{border:0;border-top:1px solid var(--line);margin:10px 6px}
+.whoami{padding:12px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center}
+.whoami img{width:30px;height:30px;border-radius:50%;flex:none}
+.whoami .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whoami .rl{font-size:10.5px;font-family:var(--mono);color:var(--gold)}
+main{padding:26px 30px 70px;max-width:1120px}
+@media (max-width:820px){
+  #shell{grid-template-columns:1fr}
+  #side{position:static;height:auto;flex-direction:column}
+  nav{display:flex;flex-wrap:wrap;gap:4px}
+  nav button{width:auto}
+  nav hr{display:none}
+  main{padding:18px 16px 60px}
+}
+
+h1{font-size:27px;letter-spacing:-.6px;margin:0 0 3px}
+h2{font-size:18px;letter-spacing:-.3px;margin:30px 0 12px}
+h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+.mono{font-family:var(--mono)}
+.panel{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+
+.btn{background:var(--gold);color:#10182F;padding:9px 16px;border-radius:var(--r);font-weight:700;font-size:14px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--line);font-weight:500}
+.btn.ghost:hover{background:var(--ink3);filter:none}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.cy{background:var(--cyan)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+
+.tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.tag.b{color:var(--lime);border-color:var(--lime)}
+.tag.i{color:var(--gold);border-color:var(--gold)}
+.tag.a{color:var(--rose);border-color:var(--rose)}
+
+label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{
+  width:100%;background:var(--ink);border:1px solid var(--line);color:var(--paper);
+  padding:9px 11px;border-radius:8px;
+}
+textarea{font-family:var(--mono);font-size:13px;line-height:1.6;resize:vertical}
+
+pre{
+  background:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:13px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:0;
+}
+code{font-family:var(--mono);font-size:.93em}
+.kw{color:var(--gold)}.st{color:var(--lime)}.cm{color:var(--mute);font-style:italic}.nu{color:var(--cyan)}
+
+/* compile bar — the signature element */
+.compile{margin:4px 0 2px}
+.compile .track{height:26px;background:var(--ink);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex}
+.compile .seg{height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10.5px;color:#10182F;font-weight:700;min-width:0;overflow:hidden}
+.compile .lbls{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-top:5px}
+
+.stat{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.stat .v{font-size:25px;font-weight:700;letter-spacing:-.8px;font-family:var(--mono)}
+.stat .k{font-size:11.5px;color:var(--mute);margin-top:1px}
+
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:15px;display:flex;flex-direction:column;gap:8px}
+.card .ttl{font-weight:700;font-size:15px}
+.card p{margin:0;font-size:13.5px;color:var(--mute);flex:1}
+.card.lock{opacity:.5}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+tr.me td{background:var(--ink3)}
+.rk{font-family:var(--mono);color:var(--gold);font-weight:700}
+.av{width:24px;height:24px;border-radius:50%;vertical-align:middle;margin-right:7px}
+
+.opt{display:block;width:100%;text-align:left;background:var(--ink);border:1px solid var(--line);
+  padding:11px 13px;border-radius:8px;margin-bottom:8px;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.ok{border-color:var(--lime);background:rgba(139,212,80,.12)}
+.opt.no{border-color:var(--rose);background:rgba(255,107,107,.12)}
+.opt:disabled{cursor:default}
+
+.note{border-left:3px solid var(--gold);background:var(--ink3);padding:11px 13px;border-radius:0 8px 8px 0;font-size:13.5px}
+.note.bad{border-color:var(--rose)}
+.note.good{border-color:var(--lime)}
+
+.line{display:flex;font-family:var(--mono);font-size:13px;cursor:pointer;border-radius:4px}
+.line:hover{background:var(--ink3)}
+.line .n{width:34px;flex:none;color:var(--mute);text-align:right;padding-right:11px;user-select:none}
+.line.hit{background:rgba(139,212,80,.18)}
+.line.miss{background:rgba(255,107,107,.18)}
+
+.blk{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 11px;
+  font-family:var(--mono);font-size:12.5px;margin-bottom:6px;cursor:pointer;white-space:pre}
+.blk:hover{border-color:var(--gold)}
+.slotbox{min-height:70px;border:1px dashed var(--line);border-radius:8px;padding:9px}
+
+.mcard{aspect-ratio:1;background:var(--ink3);border:1px solid var(--line);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;padding:7px;text-align:center;
+  font-size:11.5px;font-family:var(--mono);line-height:1.35;overflow:hidden;word-break:break-word}
+.mcard.up{background:var(--ink);border-color:var(--gold)}
+.mcard.done{background:rgba(139,212,80,.15);border-color:var(--lime);cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:500px}
+@media(max-width:520px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+
+.timer{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--gold)}
+.timer.hot{color:var(--rose)}
+
+.chk{font-size:13.5px;display:flex;gap:8px;align-items:flex-start;padding:5px 0}
+.chk input{margin-top:4px;flex:none}
+.hide{display:none!important}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--gold);
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{background:var(--ink3);border:1px solid var(--line);border-left:3px solid var(--cyan);
+  padding:10px 13px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:16px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+</style>
+</head>
+<body>
+
+<div id="shell">
+  <aside id="side">
+    <div class="brand">
+      <b>C++ <span class="strm">&lt;&lt;</span> Arcade</b>
+      <small id="brandsub">learn · play</small>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ============================================================
+   C++ ARCADE — single-file learning platform
+   No accounts. Progress stays in this browser.
+   ============================================================ */
+
+/* ---------- 1. CURRICULUM: 15 built-in modules ---------- */
+const LV = {beginner:'b', intermediate:'i', advanced:'a'};
+const LVNAME = {b:'Beginner', i:'Intermediate', a:'Advanced'};
+
+const MODULES = [
+{id:'m1',lv:'b',t:'C++ Fundamentals',hrs:3,sum:'What C++ is, how a program is structured, and your first compile.',
+ topics:['Program structure','#include and namespaces','main() and return','Comments','Keywords'],
+ code:`#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, world!" << endl;
+    return 0;   // 0 means success
+}`,
+ notes:'Every C++ program starts at main(). #include pulls in a library; <iostream> gives you cout and cin. The << operator "streams" data into the output.'},
+
+{id:'m2',lv:'b',t:'Variables & Data Types',hrs:4,sum:'Storing values: int, float, double, char, bool, and converting between them.',
+ topics:['int, short, long','float vs double','char and bool','string basics','Type casting'],
+ code:`int   age    = 17;
+double price  = 4.50;
+char  grade   = 'A';
+bool  passed  = true;
+string name   = "Zy";
+
+int rounded = (int)price;   // cast: 4`,
+ notes:'int holds whole numbers, double holds decimals with more precision than float. char holds ONE character in single quotes. Casting with (int) truncates — it does not round.'},
+
+{id:'m3',lv:'b',t:'Operators & Expressions',hrs:3,sum:'Arithmetic, comparison, logical and assignment operators.',
+ topics:['+ - * / %','== != < > <= >=','&& || !','+= -= ++ --','Ternary ? :'],
+ code:`int a = 17, b = 5;
+cout << a / b;    // 3  (integer division!)
+cout << a % b;    // 2  (remainder)
+
+bool ok = (a > 10) && (b != 0);
+int max = (a > b) ? a : b;`,
+ notes:'Integer division throws away the decimal part. Use % to get the remainder — it is how you test even/odd. && is AND, || is OR, ! is NOT.'},
+
+{id:'m4',lv:'b',t:'Conditionals',hrs:3,sum:'Making decisions with if, else if, else and switch.',
+ topics:['if / else','else if chains','switch / case / break','Nested conditions','Common pitfalls'],
+ code:`int score = 82;
+
+if (score >= 90)      cout << "A";
+else if (score >= 80) cout << "B";
+else if (score >= 70) cout << "C";
+else                  cout << "F";
+
+switch (grade) {
+    case 'A': cout << "Excellent"; break;
+    case 'B': cout << "Good";      break;
+    default:  cout << "Keep going";
+}`,
+ notes:'Forgetting break in a switch causes fall-through: execution continues into the next case. Using = instead of == inside if() is the classic beginner bug.'},
+
+{id:'m5',lv:'b',t:'Loops',hrs:4,sum:'Repeating work with for, while and do-while.',
+ topics:['for loop','while loop','do-while','break and continue','Nested loops'],
+ code:`for (int i = 1; i <= 5; i++)
+    cout << i << " ";        // 1 2 3 4 5
+
+int n = 5;
+while (n > 0) { cout << n; n--; }
+
+do { cout << "runs once"; } while (false);`,
+ notes:'A for loop has three parts: init; condition; update. do-while always runs at least once because the test is at the bottom. break exits the loop; continue skips to the next round.'},
+
+{id:'m6',lv:'i',t:'Functions',hrs:5,sum:'Breaking a program into reusable named pieces.',
+ topics:['Declaration vs definition','Parameters & arguments','Return types','Overloading','Scope & lifetime'],
+ code:`int add(int a, int b) {       // definition
+    return a + b;
+}
+
+double add(double a, double b) {   // overload
+    return a + b;
+}
+
+void greet() { cout << "hi"; }     // returns nothing`,
+ notes:'Overloading means two functions can share a name if their parameter lists differ. Variables declared inside a function are local — they vanish when it returns.'},
+
+{id:'m7',lv:'i',t:'Arrays & Strings',hrs:5,sum:'Collections of values and working with text.',
+ topics:['1D arrays','2D arrays','Looping over arrays','string class methods','C-style char arrays'],
+ code:`int marks[5] = {90, 82, 75, 68, 95};
+for (int i = 0; i < 5; i++) cout << marks[i];
+
+int grid[2][3] = {{1,2,3},{4,5,6}};
+
+string s = "hello";
+cout << s.length();      // 5
+cout << s.substr(1, 3);  // "ell"`,
+ notes:'Array indexes start at 0, so marks[5] on a size-5 array is out of bounds — C++ will not stop you, it just reads garbage. This is the #1 source of crashes.'},
+
+{id:'m8',lv:'i',t:'Pointers & References',hrs:6,sum:'Memory addresses, dereferencing, and dynamic allocation.',
+ topics:['& address-of, * dereference','Pointer arithmetic','nullptr','References','new / delete'],
+ code:`int x = 42;
+int* p = &x;        // p holds the ADDRESS of x
+cout << *p;         // 42  (dereference)
+
+int& r = x;         // r is another name for x
+r = 100;            // x is now 100
+
+int* arr = new int[10];
+delete[] arr;       // always free what you new`,
+ notes:'A pointer stores an address; a reference is an alias that can never be reseated. Every new needs a matching delete or you leak memory. Set freed pointers to nullptr.'},
+
+{id:'m9',lv:'i',t:'OOP I — Classes & Objects',hrs:5,sum:'Bundling data and behaviour into your own types.',
+ topics:['class vs struct','Member variables & functions','Constructors','Destructors','public / private'],
+ code:`class Student {
+private:
+    string name;
+    int    marks;
+public:
+    Student(string n, int m) {   // constructor
+        name = n; marks = m;
+    }
+    void show() { cout << name << ": " << marks; }
+    ~Student() { }               // destructor
+};
+
+Student s("Zy", 92);
+s.show();`,
+ notes:'Members are private by default in a class, public by default in a struct. The constructor runs when the object is created; the destructor runs when it goes out of scope.'},
+
+{id:'m10',lv:'i',t:'OOP II — Encapsulation',hrs:5,sum:'Controlling access, static members, and the this pointer.',
+ topics:['Getters & setters','static members','const member functions','friend functions','this pointer'],
+ code:`class Counter {
+private:
+    int value = 0;
+    static int total;        // shared by ALL objects
+public:
+    int  get() const { return value; }
+    void set(int v) { if (v >= 0) value = v; }
+    Counter& bump() { value++; return *this; }
+};
+int Counter::total = 0;`,
+ notes:'A setter lets you validate before storing — that is the point of keeping fields private. static members belong to the class, not to any one object. const after a method promises it will not modify the object.'},
+
+{id:'m11',lv:'a',t:'Inheritance & Polymorphism',hrs:7,sum:'Building type hierarchies and dispatching at runtime.',
+ topics:['Base & derived classes','virtual functions','Overriding','Abstract classes','vtables'],
+ code:`class Shape {
+public:
+    virtual double area() = 0;      // pure virtual
+    virtual ~Shape() {}
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double r) : r(r) {}
+    double area() override { return 3.14159 * r * r; }
+};
+
+Shape* s = new Circle(2.0);
+cout << s->area();     // calls Circle::area`,
+ notes:'Without virtual, the call is resolved by the pointer TYPE, not the object — that is static binding. A class with a pure virtual function is abstract and cannot be instantiated. Always give a polymorphic base a virtual destructor.'},
+
+{id:'m12',lv:'a',t:'Data Structures I',hrs:7,sum:'Linked lists, stacks and queues built from scratch.',
+ topics:['Singly linked list','Doubly linked list','Stack (LIFO)','Queue (FIFO)','Insert / delete / search'],
+ code:`struct Node {
+    int   data;
+    Node* next;
+};
+
+void push(Node*& head, int v) {
+    Node* n = new Node{v, head};
+    head = n;
+}
+
+// Stack: push/pop at the same end  (LIFO)
+// Queue: push at back, pop at front (FIFO)`,
+ notes:'A linked list trades O(1) insertion for O(n) lookup — the opposite of an array. Always update the head pointer by reference, or your insert is lost when the function returns.'},
+
+{id:'m13',lv:'a',t:'Data Structures II',hrs:7,sum:'Trees, binary search trees, graphs and hash tables.',
+ topics:['Binary tree','BST insert/search','In/pre/post-order traversal','Graphs & adjacency lists','Hash tables'],
+ code:`struct TNode { int v; TNode *l, *r; };
+
+void inorder(TNode* t) {
+    if (!t) return;
+    inorder(t->l);
+    cout << t->v << " ";   // left, SELF, right
+    inorder(t->r);
+}
+// inorder on a BST prints values in sorted order`,
+ notes:'In a BST every left descendant is smaller and every right descendant is larger. An in-order traversal therefore emits sorted output. A balanced BST searches in O(log n); a degenerate one degrades to O(n).'},
+
+{id:'m14',lv:'a',t:'Algorithms & Complexity',hrs:8,sum:'Searching, sorting, Big O and recursion.',
+ topics:['Linear vs binary search','Bubble/selection/insertion sort','Merge & quick sort','Big O notation','Recursion & memoisation'],
+ code:`int binarySearch(int a[], int n, int key) {
+    int lo = 0, hi = n - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] == key) return mid;
+        if (a[mid] <  key) lo = mid + 1;
+        else               hi = mid - 1;
+    }
+    return -1;
+}   // O(log n) — requires a SORTED array`,
+ notes:'Binary search only works on sorted data. Merge sort is O(n log n) always; quick sort is O(n log n) on average but O(n²) worst case. Writing mid as lo+(hi-lo)/2 avoids integer overflow.'},
+
+{id:'m15',lv:'a',t:'Advanced C++',hrs:8,sum:'Exceptions, files, templates and the STL.',
+ topics:['try / catch / throw','File I/O with fstream','Templates & generics','STL: vector, map, set','Namespaces'],
+ code:`#include <algorithm>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+using namespace std;
+
+template <typename T>
+T maxOf(T a, T b) { return a > b ? a : b; }
+
+vector<int> v = {3, 1, 4};
+v.push_back(1);
+sort(v.begin(), v.end());
+
+try { throw runtime_error("boom"); }
+catch (const exception& e) { cout << e.what(); }`,
+ notes:'A template writes one function that works for many types, resolved at compile time. Prefer vector over raw arrays — it knows its own size and cleans up after itself. Catch exceptions by const reference.'}
+];
+
+/* ---------- 2. QUESTION BANKS ---------- */
+// MCQ: [question, [options], correctIndex, explanation, level]
+const MCQ = [
+['What does `cout << x;` do?',['Reads x from the keyboard','Writes x to the screen','Declares x','Deletes x'],1,'<< streams data INTO the output stream cout. >> reads FROM cin.','b'],
+['What is the value of `17 / 5` in C++?',['3.4','3','4','3.0'],1,'Both operands are int, so C++ performs integer division and discards the remainder.','b'],
+['What is `17 % 5`?',['3','2','3.4','0'],1,'% returns the remainder of integer division. 17 = 3*5 + 2.','b'],
+['Which header gives you `cout` and `cin`?',['<stdio.h>','<string>','<iostream>','<vector>'],2,'<iostream> declares the standard input/output streams.','b'],
+['What must `main()` return in standard C++?',['void','string','int','bool'],2,'main() returns int. Returning 0 signals success to the operating system.','b'],
+['How many characters can a `char` hold?',['1','8','255','Unlimited'],0,'A char holds exactly one character, written in single quotes like \'A\'.','b'],
+['Which loop is guaranteed to run at least once?',['for','while','do-while','None'],2,'do-while tests its condition at the BOTTOM, so the body always executes first.','b'],
+['What does `break` do inside a loop?',['Skips to the next iteration','Exits the loop entirely','Restarts the loop','Ends the program'],1,'break exits the loop. continue is the one that skips to the next iteration.','b'],
+['What is the first valid index of `int a[5];`?',['1','0','-1','5'],1,'Array indexes start at 0, so valid indexes are 0 through 4.','b'],
+['Which is the logical AND operator?',['&','&&','AND','||'],1,'&& is logical AND. A single & is the bitwise AND operator.','b'],
+['What does `bool` store?',['0-255','true or false','A single letter','A decimal'],1,'bool holds exactly two values: true and false.','b'],
+['Missing `break` in a switch case causes what?',['A compile error','Fall-through into the next case','The program to crash','Nothing'],1,'Execution falls through and runs the following cases until a break or the end.','b'],
+['What does `x++` do?',['Adds 1 to x','Multiplies x by 2','Prints x','Nothing'],0,'++ is the increment operator; it adds 1 to the variable.','b'],
+['Which declares a constant?',['static int x = 5;','const int x = 5;','final int x = 5;','int const_x = 5;'],1,'const makes the value unmodifiable after initialisation.','b'],
+['What is `endl` for?',['Ending the program','Inserting a newline and flushing','Ending a loop','Declaring a variable'],1,'endl writes a newline AND flushes the output buffer. "\\n" only writes the newline.','b'],
+
+['What does `&x` mean in an expression?',['The value of x','The address of x','x squared','A reference type'],1,'The unary & is the address-of operator; it yields a pointer to x.','i'],
+['What does `*p` mean where p is a pointer?',['The address of p','The value p points to','p multiplied','A new pointer'],1,'Unary * dereferences the pointer, giving the value stored at that address.','i'],
+['What must pair with every `new`?',['free()','delete','close()','Nothing'],1,'new allocates on the heap; delete (or delete[] for arrays) releases it. Forgetting it leaks memory.','i'],
+['Two functions with the same name but different parameters is called:',['Overriding','Overloading','Shadowing','Templating'],1,'Overloading resolves at compile time based on the argument list. Overriding involves virtual functions in a derived class.','i'],
+['Members of a `class` are ___ by default.',['public','private','protected','static'],1,'class defaults to private; struct defaults to public. That is their only real difference.','i'],
+['When does a destructor run?',['When the program starts','When the object goes out of scope or is deleted','Every loop iteration','Never automatically'],1,'The destructor runs automatically at the end of the object\'s lifetime.','i'],
+['A reference in C++ can be:',['Reseated to another variable','Null','An alias that never changes target','Deleted'],2,'Once bound, a reference always refers to the same object. Pointers can be reseated; references cannot.','i'],
+['What does `s.length()` return for `string s = "hello";`?',['4','5','6','Undefined'],1,'length() returns the character count, 5. There is no null terminator counted.','i'],
+['What is the correct 2D array declaration?',['int a[2,3];','int a[2][3];','int a(2)(3);','array a[2][3];'],1,'C++ uses separate bracket pairs for each dimension.','i'],
+['What does `const` after a member function mean?',['The return value is const','The function cannot modify the object','The function is static','The function is virtual'],1,'A const member function promises not to change any member variables.','i'],
+['`this` inside a member function is:',['The class name','A pointer to the current object','A static variable','The base class'],1,'this is a pointer to the object the method was called on.','i'],
+['A `static` member variable is:',['Unique to each object','Shared by all objects of the class','Read-only','Local to a function'],1,'static members belong to the class itself and exist once, regardless of object count.','i'],
+['Passing a large struct by value causes:',['A compile error','An unnecessary copy','A memory leak','Nothing measurable'],1,'Pass by const reference to avoid copying large objects.','i'],
+['What happens if you read `a[5]` on `int a[5];`?',['Returns 0','Compile error','Undefined behaviour','Returns the last element'],2,'It reads past the end of the array. C++ performs no bounds checking.','i'],
+['Which correctly frees `int* p = new int[10];`?',['delete p;','delete[] p;','free(p);','p = nullptr;'],1,'Array allocations need delete[]. Using plain delete is undefined behaviour.','i'],
+
+['What makes a function `virtual`?',['It runs faster','It can be overridden with runtime dispatch','It cannot be called','It is private'],1,'virtual enables dynamic (runtime) binding through a base pointer or reference.','a'],
+['A class with a pure virtual function is:',['Static','Abstract — cannot be instantiated','Final','A template'],1,'= 0 makes it pure virtual, and any class containing one is abstract.','a'],
+['Why does a polymorphic base class need a virtual destructor?',['For speed','So deleting via a base pointer destroys the derived part','It is optional styling','To allow inheritance'],1,'Without it, deleting through a base pointer only runs the base destructor — the derived part leaks.','a'],
+['What is the time complexity of binary search?',['O(n)','O(log n)','O(n log n)','O(1)'],1,'Each comparison halves the search space, giving logarithmic time.','a'],
+['Merge sort worst-case complexity is:',['O(n)','O(n log n)','O(n²)','O(log n)'],1,'Merge sort is O(n log n) in all cases, unlike quick sort which degrades to O(n²).','a'],
+['Quick sort worst-case complexity is:',['O(n log n)','O(n²)','O(n)','O(log n)'],1,'With a consistently bad pivot (e.g. already-sorted input with a naive pivot) it degrades to O(n²).','a'],
+['In-order traversal of a BST produces:',['Reverse order','Sorted ascending order','Level order','Random order'],1,'Left → self → right visits values in ascending order for a BST.','a'],
+['A stack is:',['FIFO','LIFO','Sorted','A tree'],1,'Last In, First Out — the most recent push is the first pop.','a'],
+['A queue is:',['LIFO','FIFO','Sorted','Circular only'],1,'First In, First Out — items leave in arrival order.','a'],
+['Linked list lookup by index is:',['O(1)','O(log n)','O(n)','O(n²)'],2,'You must walk from the head, one node at a time.','a'],
+['What does a `template` give you?',['Faster runtime','One definition that works for many types','Automatic memory management','Thread safety'],1,'Templates are resolved at compile time, generating a version per type used.','a'],
+['How should you catch an exception?',['catch (exception e)','catch (const exception& e)','catch (*e)','catch e'],1,'Catch by const reference to avoid slicing and copying.','a'],
+['Which STL container gives O(1) average lookup by key?',['vector','list','unordered_map','set'],2,'unordered_map is hash-based, giving average constant-time lookup.','a'],
+['`vector::push_back` amortised complexity is:',['O(n)','O(log n)','O(1)','O(n log n)'],2,'Occasional reallocations are amortised across many pushes, giving O(1) average.','a'],
+['What does `override` do?',['Makes a function virtual','Asks the compiler to verify it really overrides a base virtual','Prevents inheritance','Nothing'],1,'It is a compile-time check that catches signature typos that would silently create a new function.','a']
+];
+
+MCQ.forEach(q=>q[0]=q[0].replace(/`/g,''));
+
+// Debug challenges: code lines, index of buggy line, explanation
+const BUGS = [
+{lv:'b',lines:['#include <iostream>','using namespace std;','','int main() {','    int n = 5','    cout << n;','    return 0;','}'],bug:4,why:'Missing semicolon at the end of the declaration.'},
+{lv:'b',lines:['int main() {','    int total = 0;','    for (int i = 1; i <= 5; i++)','        total = i;','    cout << total;','}'],bug:3,why:'Should be total += i. As written it overwrites instead of accumulating.'},
+{lv:'b',lines:['int x = 10;','if (x = 5) {','    cout << "five";','}'],bug:1,why:'Assignment = instead of comparison ==. This assigns 5 and always evaluates true.'},
+{lv:'b',lines:['int a[5];','for (int i = 0; i <= 5; i++)','    a[i] = i;','cout << "done";'],bug:1,why:'i <= 5 writes a[5], which is out of bounds on a size-5 array. Use i < 5.'},
+{lv:'b',lines:['int n = 3;','while (n > 0) {','    cout << n;','}'],bug:1,why:'n is never decremented, so this loops forever. The body needs n--.'},
+{lv:'i',lines:['int divide(int a, int b) {','    return a / b;','}','','int main() {','    cout << divide(10, 0);','}'],bug:5,why:'Division by zero. The function should guard against b == 0 before dividing.'},
+{lv:'i',lines:['int* makeArray() {','    int arr[5] = {1,2,3,4,5};','    return arr;','}'],bug:2,why:'Returning a pointer to a local array. It is destroyed when the function returns — a dangling pointer.'},
+{lv:'i',lines:['int* p = new int(5);','cout << *p;','p = new int(10);','delete p;'],bug:2,why:'Reassigning p leaks the first allocation. Delete the original before reassigning.'},
+{lv:'i',lines:['string s = "hello";','for (int i = 0; i <= s.length(); i++)','    cout << s[i];'],bug:1,why:'i <= length() reads one past the last character. Use i < s.length().'},
+{lv:'i',lines:['class Box {','    int w;','public:','    Box(int w) { w = w; }','};'],bug:3,why:'The parameter shadows the member, so it assigns to itself. Use this->w = w or an initialiser list.'},
+{lv:'a',lines:['class Base {','public:','    ~Base() {}','};','class Derived : public Base {','    int* data;','};','Base* b = new Derived();','delete b;'],bug:2,why:'The base destructor is not virtual, so deleting through a Base* never runs ~Derived.'},
+{lv:'a',lines:['int fib(int n) {','    if (n <= 1) return n;','    return fib(n-1) + fib(n-1);','}'],bug:2,why:'Should be fib(n-1) + fib(n-2). As written it computes 2^(n-1), not Fibonacci.'},
+{lv:'a',lines:['vector<int> v = {1,2,3};','for (auto it = v.begin(); it != v.end(); ++it)','    if (*it == 2) v.erase(it);'],bug:2,why:'Erasing invalidates the iterator. Use it = v.erase(it) and skip the increment that round.'},
+{lv:'a',lines:['int binarySearch(int a[], int n, int k) {','    int lo = 0, hi = n;','    while (lo <= hi) {','        int mid = (lo + hi) / 2;','        if (a[mid] == k) return mid;','        if (a[mid] < k) lo = mid + 1;','        else hi = mid - 1;','    }','    return -1;','}'],bug:1,why:'hi should start at n-1. Starting at n lets mid reach index n, which is out of bounds.'}
+];
+
+// Parsons problems (Tower Build): correct order + shuffled blocks
+const TOWERS = [
+{lv:'b',goal:'Print the numbers 1 to 5',lines:['#include <iostream>','using namespace std;','int main() {','    for (int i = 1; i <= 5; i++)','        cout << i << " ";','    return 0;','}']},
+{lv:'b',goal:'Read a number and say if it is even or odd',lines:['int main() {','    int n;','    cin >> n;','    if (n % 2 == 0)','        cout << "even";','    else','        cout << "odd";','}']},
+{lv:'i',goal:'A function that returns the larger of two ints',lines:['int larger(int a, int b) {','    if (a > b)','        return a;','    else','        return b;','}']},
+{lv:'i',goal:'Sum every element of an array',lines:['int sum(int a[], int n) {','    int total = 0;','    for (int i = 0; i < n; i++)','        total += a[i];','    return total;','}']},
+{lv:'i',goal:'A class with a private field and a getter',lines:['class Student {','private:','    int marks;','public:','    Student(int m) { marks = m; }','    int get() { return marks; }','};']},
+{lv:'a',goal:'Push a new node onto the front of a linked list',lines:['void push(Node*& head, int v) {','    Node* n = new Node;','    n->data = v;','    n->next = head;','    head = n;','}']},
+{lv:'a',goal:'Recursive factorial',lines:['int fact(int n) {','    if (n <= 1)','        return 1;','    return n * fact(n - 1);','}']}
+];
+
+// Memory game pairs: term <-> meaning
+const PAIRS = [
+['int','whole number type'],['double','decimal, high precision'],['char','one character'],['bool','true or false'],
+['cout','output stream'],['cin','input stream'],['&x','address of x'],['*p','value p points to'],
+['new','allocate on heap'],['delete','free heap memory'],['virtual','runtime dispatch'],['const','cannot be modified'],
+['static','shared by all objects'],['vector','resizable array'],['LIFO','stack order'],['FIFO','queue order'],
+['O(log n)','binary search'],['O(n log n)','merge sort'],['nullptr','points to nothing'],['override','verifies a virtual override']
+];
+
+// Algorithm race: pick the right complexity / algorithm
+const ALGO = [
+['Searching an UNSORTED array of n items',['O(1)','O(log n)','O(n)','O(n log n)'],2,'You may have to check every element.'],
+['Searching a SORTED array with binary search',['O(1)','O(log n)','O(n)','O(n²)'],1,'Each step halves the range.'],
+['Bubble sort, worst case',['O(n)','O(n log n)','O(n²)','O(log n)'],2,'Nested loops over n elements.'],
+['Merge sort, worst case',['O(n)','O(n log n)','O(n²)','O(1)'],1,'Split in half log n times, merge n items each level.'],
+['Accessing arr[7] in an array',['O(1)','O(log n)','O(n)','O(n²)'],0,'Direct address arithmetic — constant time.'],
+['Accessing the 7th node of a linked list',['O(1)','O(log n)','O(n)','O(n²)'],2,'You must walk from the head.'],
+['Inserting at the FRONT of a linked list',['O(1)','O(log n)','O(n)','O(n²)'],0,'Just repoint the head.'],
+['Inserting at the FRONT of an array',['O(1)','O(log n)','O(n)','O(n²)'],2,'Every later element must shift.'],
+['Lookup in a well-sized hash table (average)',['O(1)','O(log n)','O(n)','O(n²)'],0,'Hash straight to the bucket.'],
+['Search in a BALANCED binary search tree',['O(1)','O(log n)','O(n)','O(n²)'],1,'Height is log n when balanced.'],
+['Search in a DEGENERATE BST (all one side)',['O(1)','O(log n)','O(n)','O(n²)'],2,'It has collapsed into a linked list.'],
+['Naive recursive fibonacci, fib(n)',['O(n)','O(n log n)','O(2ⁿ)','O(log n)'],2,'The call tree branches twice at every level.'],
+['Best sorting algorithm for nearly-sorted data',['Quick sort','Insertion sort','Selection sort','Merge sort'],1,'Insertion sort approaches O(n) when few elements are out of place.'],
+['Algorithm needing the array to be SORTED first',['Linear search','Binary search','Hashing','Bubble sort'],1,'Binary search relies on ordering to discard half the range.'],
+['Stable sort with guaranteed O(n log n)',['Quick sort','Merge sort','Selection sort','Bubble sort'],1,'Merge sort keeps equal elements in their original relative order.'],
+['Traversal that prints a BST in sorted order',['Pre-order','In-order','Post-order','Level-order'],1,'Left, self, right.'],
+['Data structure for undo history',['Queue','Stack','Hash table','Tree'],1,'The most recent action is undone first — LIFO.'],
+['Data structure for a printer job line',['Stack','Queue','Tree','Graph'],1,'First submitted, first printed — FIFO.']
+];
+
+// Code Golf challenges
+const GOLF = [
+{lv:'b',task:'Write a loop body that prints the numbers 1 to 10 separated by spaces.',hint:'One for loop is enough.',par:45},
+{lv:'b',task:'Write an expression/statement that prints "even" if int n is even, otherwise "odd".',hint:'A ternary and % will do it.',par:40},
+{lv:'i',task:'Write a function int sq(int n) that returns n squared.',hint:'One line body.',par:32},
+{lv:'i',task:'Write a function that reverses a std::string s in place.',hint:'The STL has something for this.',par:55},
+{lv:'a',task:'Write a recursive function int fact(int n) computing factorial.',hint:'Base case plus one multiply.',par:48},
+{lv:'a',task:'Write a function that returns the sum of a vector<int> v.',hint:'accumulate lives in <numeric>.',par:60}
+];
+
+const LESSON={"m1": ["A C++ program is text that a compiler turns into a runnable file. Execution starts at main(), and main() must return int. return 0 tells the operating system the program succeeded.", "#include <iostream> loads the header that provides cout (screen output) and cin (keyboard input). using namespace std; lets you write cout instead of std::cout.", "cout << x writes x to the screen: << streams data INTO cout. cin >> x reads from the keyboard into x.", "endl writes a newline and also flushes the output buffer. \"\\n\" only writes the newline. Every statement ends with a semicolon; // starts a comment."], "m2": ["A variable is a named box with a type. int holds whole numbers, double holds decimals with more precision than float.", "char holds exactly one character in single quotes: 'A'. string holds text in double quotes. bool holds only true or false.", "const makes a value unchangeable after it is set: const int x = 5;", "(int)4.9 casts to 4: it cuts the decimal off and does not round."], "m3": ["Arithmetic: + - * / %. When both sides are int, / is integer division: 17 / 5 is 3. % gives the remainder: 17 % 5 is 2. n % 2 == 0 means n is even.", "Comparison: == != < > <= >=. A single = assigns, == compares.", "Logic: && is AND, || is OR, ! is NOT. A single & is something else (bitwise AND).", "x++ adds 1, x-- subtracts 1, total += i adds i onto total. a > b ? a : b picks a if the test is true, else b."], "m4": ["if runs a block when its test is true; else if tries another test; else catches the rest. Writing if (x = 5) assigns 5 and is always true, so use ==.", "switch jumps to the matching case. Without break, execution falls through into the next case. default runs when nothing matches."], "m5": ["for (init; test; update) is for counting: for (int i = 1; i <= 5; i++). while repeats while the test is true, so something inside must change it (n--) or it loops forever.", "do-while tests at the bottom, so its body always runs at least once.", "break exits the loop completely; continue skips to the next round. To add up values use total += i, not total = i."], "m6": ["A function has a return type, a name and parameters: int add(int a, int b) { return a + b; }. void returns nothing. Local variables disappear when it ends.", "Overloading: same name, different parameter lists.", "Passing by value copies the argument. For a large struct that is a wasted copy, so pass by const reference: void show(const Big& b).", "Before dividing, check the divisor: dividing an int by zero breaks the program. A recursive function calls itself and needs a base case: factorial is n <= 1 returns 1, else n * fact(n-1). Fibonacci is fib(n-1) + fib(n-2)."], "m7": ["int a[5] has indexes 0 to 4. a[5] is past the end: undefined behaviour, because C++ does not check bounds. Loop with i < 5, not i <= 5.", "A 2D array uses two bracket pairs: int a[2][3];", "s.length() counts characters, so \"hello\" gives 5 and the last index is 4. Loop with i < s.length(). s.substr(1,3) takes 3 characters from index 1. std::reverse(s.begin(), s.end()) from <algorithm> reverses a string in place.", "To sum an array, start total at 0 and do total += a[i] in a loop, then return total."], "m8": ["&x gives the address of x. int* p = &x; stores it. *p is the value p points to (dereferencing). nullptr means it points to nothing.", "A reference (int& r = x) is another name for x. It can never be moved to a different variable.", "new creates memory that stays until you delete it. new int needs delete; new int[10] needs delete[]. Delete before pointing p somewhere else, or the old memory leaks.", "Never return a pointer to a local array: it is destroyed when the function ends, leaving a dangling pointer."], "m9": ["A class bundles data and functions. Its members are private by default; a struct's are public by default. A getter such as int get() returns a private field.", "A constructor runs when the object is created. A destructor (~Name) runs automatically when the object goes out of scope or is deleted.", "If a parameter has the same name as a member, w = w assigns the parameter to itself. Write this->w = w."], "m10": ["Private fields are changed through setters, which can reject bad values.", "A const member function (int get() const) promises not to modify the object.", "this is a pointer to the object the function was called on.", "A static member belongs to the class: one copy shared by all objects."], "m11": ["A derived class reuses a base class: class Circle : public Shape.", "virtual lets a derived class override a function, and the right version is chosen at runtime through a base pointer or reference. override asks the compiler to check that you really are overriding.", "virtual double area() = 0; is pure virtual. A class with one is abstract and cannot be created directly.", "Give a polymorphic base a virtual destructor. Otherwise delete on a base pointer skips the derived destructor and leaks its memory."], "m12": ["A linked list is a chain of nodes, each holding data and a next pointer. Push front: make a node, set data, set next = head, then head = n. That is O(1).", "Finding the 7th node means walking from the head, so lookup is O(n). An array jumps straight there in O(1), but inserting at its front shifts everything: O(n).", "A stack is LIFO (last in, first out), used for undo. A queue is FIFO (first in, first out), used for a printer line."], "m13": ["A tree has nodes with children. In a binary search tree (BST), smaller values go left, larger go right.", "In-order traversal (left, self, right) visits a BST in sorted ascending order. Pre-order visits self first; post-order visits self last; level-order goes row by row.", "A balanced BST searches in O(log n). If every node is on one side (degenerate), it is just a list: O(n).", "A graph is nodes joined by edges, often stored as adjacency lists. A hash table turns a key into a bucket position, giving O(1) average lookup."], "m14": ["Big O describes how work grows with n: O(1) constant, O(log n) halving, O(n) one pass, O(n log n) good sorting, O(n²) nested loops, O(2ⁿ) doubling.", "Linear search checks each item: O(n). Binary search halves a SORTED array: O(log n). Start with lo = 0 and hi = n - 1.", "Bubble and selection sort are O(n²). Insertion sort is O(n²) at worst but near O(n) on nearly-sorted data.", "Merge sort is always O(n log n) and stable (equal items keep their order). Quick sort is O(n log n) on average but O(n²) with bad pivots.", "Plain recursive Fibonacci branches twice per call: O(2ⁿ)."], "m15": ["A template is one definition that works for many types, built at compile time.", "throw raises an exception; try/catch handles it. Catch by const reference: catch (const exception& e).", "vector is a resizable array. push_back is O(1) amortised: it only occasionally has to reallocate. accumulate(v.begin(), v.end(), 0) from <numeric> sums it. v.erase(it) invalidates it, so write it = v.erase(it).", "unordered_map finds by key in O(1) average (hash based); map is sorted and O(log n). ofstream writes files and ifstream reads them (<fstream>)."]};
+const QMAP={m1:[0,3,4,14],m2:[5,10,13],m3:[1,2,9,12],m4:[11],m5:[6,7],m6:[18,27],m7:[8,22,23,28],m8:[15,16,17,21,29],m9:[19,20],m10:[24,25,26],m11:[30,31,32,44],m12:[37,38,39],m13:[36],m14:[33,34,35],m15:[40,41,42,43]};
+const KEY='cpp-arcade';
+const S={view:'dash',prog:{points:0,games:0,done:[],plays:{}}};
+try{Object.assign(S.prog,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.prog));}catch(e){}}
+function award(p){S.prog.points+=p;S.prog.games++;save();}
+const $ = s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hl(code){
+  const re=/(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(int|double|float|char|bool|void|string|class|struct|public|private|protected|return|if|else|for|while|do|switch|case|break|continue|new|delete|const|static|virtual|override|template|typename|using|namespace|include|try|catch|throw|vector|auto)\b|\b(\d+(?:\.\d+)?)\b/g;
+  let out='', last=0;
+  for(const t of code.matchAll(re)){
+    const cls=t[1]?'cm':t[2]?'st':t[3]?'kw':'nu';
+    out+=esc(code.slice(last,t.index))+'<span class="'+cls+'">'+esc(t[0])+'</span>';
+    last=t.index+t[0].length;
+  }
+  return out+esc(code.slice(last));
+}
+
+/* ---------- 5. NAV ---------- */
+const NAVS=[['dash','▤','Dashboard'],['learn','≡','Learn C++'],['games','◈','Games']];
+function buildNav(){
+  const n=$('#nav'); n.innerHTML='';
+  NAVS.forEach(([k,i,t])=>{
+    const b=el('button'); b.innerHTML='<span class="ico">'+i+'</span><span>'+t+'</span>';
+    if(S.view===k)b.setAttribute('aria-current','true');
+    b.onclick=()=>{S.view=k;render();window.scrollTo(0,0);};
+    n.appendChild(b);
+  });
+}
+
+/* ---------- 6. RENDER ---------- */
+function render(){
+  clearInterval(S.timer);
+  buildNav();
+  const m=$('#main'); m.innerHTML='';
+  ({dash:vDash,learn:vLearn,games:vGames}[S.view]||vDash)(m);
+}
+
+/* ---- Dashboard ---- */
+function vDash(m){
+  m.appendChild(el('h1',null,'Learn C++'));
+  m.appendChild(el('p','sub','No account needed. Every class is open. Progress is kept in this browser.'));
+  const g=el('div','grid g3');
+  [[S.prog.points,'points'],[S.prog.done.length+'/'+MODULES.length,'classes done'],[S.prog.games,'games played']]
+  .forEach(([v,k])=>{const d=el('div','stat');d.innerHTML=`<div class="v">${v}</div><div class="k">${k}</div>`;g.appendChild(d);});
+  m.appendChild(g);
+  const next=MODULES.find(x=>!S.prog.done.includes(x.id));
+  if(next){const b=el('button','btn','Next class: '+next.t);b.style.marginTop='18px';b.onclick=()=>openModule(next);m.appendChild(b);}
+}
+
+/* ---- Learn ---- */
+function vLearn(m){
+  m.appendChild(el('h1',null,'C++ curriculum'));
+  m.appendChild(el('p','sub','15 classes. Start anywhere; each has a lesson and its own quiz.'));
+  ['b','i','a'].forEach(lv=>{
+    m.appendChild(el('h2',null,LVNAME[lv]));
+    const g=el('div','grid g2');
+    MODULES.filter(x=>x.lv===lv).forEach(mod=>{
+      const done=S.prog.done.includes(mod.id), c=el('div','card');
+      c.innerHTML=`<div class="ttl">${esc(mod.t)} ${done?'<span class="tag b">done</span>':''}</div><p>${esc(mod.sum)}</p>`;
+      const b=el('button','btn sm'+(done?' ghost':''),done?'Review':'Start');
+      b.style.alignSelf='flex-start'; b.onclick=()=>openModule(mod); c.appendChild(b); g.appendChild(c);
+    });
+    m.appendChild(g);
+  });
+}
+
+function openModule(mod){
+  const m=$('#main'); m.innerHTML='';
+  const back=el('button','btn ghost sm','← All modules'); back.onclick=()=>{S.view='learn';render();};
+  m.appendChild(back);
+  m.appendChild(el('h1',null,mod.t));
+  const t=el('p','sub'); t.innerHTML=`<span class="tag ${mod.lv}">${LVNAME[mod.lv]}</span> · ${esc(mod.sum||'')}`;
+  m.appendChild(t);
+
+  m.appendChild(el('h2',null,'Lesson'));
+  const les=el('div','panel');
+  LESSON[mod.id].forEach(x=>{const d=el('p',null,x);les.appendChild(d);});
+  m.appendChild(les);
+  if(mod.code){
+    m.appendChild(el('h2',null,'Example'));
+    const pre=el('pre'); pre.innerHTML=hl(mod.code); m.appendChild(pre);
+  }
+  if(mod.notes){
+    m.appendChild(el('h2',null,'Things that trip people up'));
+    const n=el('div','note'); n.textContent=mod.notes; m.appendChild(n);
+  }
+  const done=S.prog.done.includes(mod.id);
+  const row=el('div','row'); row.style.marginTop='22px';
+  const b=el('button','btn',done?'Completed ✓':'Mark complete (+40 pts)');
+  b.disabled=done;
+  b.onclick=()=>{S.prog.done.push(mod.id);award(40);openModule(mod);};
+  const q=el('button','btn ghost','Quiz this class');
+  q.onclick=()=>gameQuiz(mod);
+  row.append(b,q); m.appendChild(row);
+  window.scrollTo(0,0);
+}
+
+/* ---- Games hub ---- */
+const GAMES=[
+ ['quiz','Code Quiz','Multiple choice plus a real code-writing round. Your written C++ is checked for the key parts.','',gameQuiz],
+ ['debug','Debug Challenge','Buggy C++ on screen. Click the line that breaks it.','',gameDebug],
+ ['tower','Tower Build','Scrambled code blocks. Stack them into a working program.','',gameTower],
+ ['memory','Memory Game','Match C++ terms to their meanings before the clock runs out.','',gameMemory],
+ ['duel','Syntax Duel','45 seconds. As many correct answers as you can land.','timed',gameDuel],
+ ['golf','Code Golf','Solve it in the fewest characters. Checked for the key parts and length.','',gameGolf],
+ ['algo','Algorithm Race','Beat the clock naming complexities and the right data structure.','timed',gameAlgo]
+];
+function vGames(m){
+  m.appendChild(el('h1',null,'Games'));
+  m.appendChild(el('p','sub','All games are open to everyone.'));
+  const g=el('div','grid g2');
+  GAMES.forEach(([k,t,d,tag,fn])=>{
+    const c=el('div','card');
+    c.innerHTML=`<div class="ttl">${t} ${tag?'<span class="tag i">'+tag+'</span>':''}</div><p>${d}</p>
+      <div class="mono" style="font-size:11px;color:var(--mute)">played ${S.prog.plays[k]||0}×</div>`;
+    const b=el('button','btn sm','Play'); b.style.alignSelf='flex-start'; b.onclick=()=>fn();
+    c.appendChild(b); g.appendChild(c);
+  });
+  m.appendChild(g);
+}
+function bumpPlay(k){S.prog.plays[k]=(S.prog.plays[k]||0)+1;}
+function gameShell(title,sub){
+  const m=$('#main'); m.innerHTML='';
+  const back=el('button','btn ghost sm','← All games'); back.onclick=()=>{S.view='games';render();};
+  m.appendChild(back); m.appendChild(el('h1',null,title));
+  if(sub)m.appendChild(el('p','sub',sub));
+  const box=el('div'); m.appendChild(box); return box;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mix(o,c){const a=shuffle(o.map((t,k)=>[t,k===c]));return {o:a.map(x=>x[0]),c:a.findIndex(x=>x[1])};}
+function endCard(box,pts,msg,again){
+  const c=el('div','panel'); c.style.marginTop='18px';
+  c.innerHTML=`<h3>Round complete</h3><p style="color:var(--mute);margin:0 0 10px">${msg}</p>
+    <div class="v mono" style="font-size:28px;color:var(--gold);font-weight:700">+${pts} points</div>`;
+  const r=el('div','row'); r.style.marginTop='12px';
+  const a=el('button','btn','Play again'); a.onclick=again; r.appendChild(a);
+  const b=el('button','btn ghost','Back to games'); b.onclick=()=>{S.view='games';render();}; r.appendChild(b);
+  c.appendChild(r); box.appendChild(c); c.scrollIntoView({behavior:'smooth',block:'nearest'});
+  award(pts);
+}
+
+/* ---- Game 1: Code Quiz (with AI detection) ---- */
+function gameQuiz(mod){
+  bumpPlay('quiz');
+  const box=gameShell(mod?'Quiz: '+mod.t:'Code Quiz',mod?'Only questions taught in this class.':'Five questions from all classes, then one code round.');
+  const all=mod?QMAP[mod.id].map(n=>MCQ[n]):shuffle(MCQ).slice(0,5);
+  const qs=shuffle(all).map(q=>({q:q[0],...mix(q[1],q[2]),e:q[3]}));
+  let i=0,score=0;
+  const wrap=el('div'); box.appendChild(wrap);
+  step();
+  function step(){
+    if(i>=qs.length) return mod?endCard(box,score*25,`${score}/${qs.length} correct.`,()=>gameQuiz(mod)):codeRound();
+    wrap.innerHTML='';
+    const q=qs[i];
+    const h=el('div','row sp');
+    h.innerHTML=`<div class="mono" style="color:var(--mute);font-size:13px">Question ${i+1} / ${qs.length}</div>
+                 <div class="mono" style="color:var(--gold);font-size:13px">${score} correct</div>`;
+    wrap.appendChild(h);
+    const p=el('div','panel'); p.style.marginTop='10px';
+    p.appendChild(el('h3',null,q.q));
+    q.o.forEach((o,k)=>{
+      const b=el('button','opt',o);
+      b.onclick=()=>{
+        [...p.querySelectorAll('.opt')].forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');});
+        if(k!==q.c)b.classList.add('no'); else score++;
+        const n=el('div','note '+(k===q.c?'good':'bad')); n.textContent=q.e; p.appendChild(n);
+        const nx=el('button','btn sm',i===qs.length-1?(mod?'Finish':'Code round →'):'Next'); nx.style.marginTop='10px';
+        nx.onclick=()=>{i++;step();}; p.appendChild(nx);
+      };
+      p.appendChild(b);
+    });
+    wrap.appendChild(p);
+  }
+  function codeRound(){
+    wrap.innerHTML='';
+    const task=shuffle(GOLF)[0];
+    const p=el('div','panel');
+    p.innerHTML=`<h3>Code round</h3><p style="color:var(--mute);font-size:13.5px;margin:0 0 4px">${esc(task.task)}</p>`;
+    const lab=el('label',null,'Your C++'); p.appendChild(lab);
+    const ta=el('textarea'); ta.rows=7; ta.placeholder='// type your answer here'; p.appendChild(ta);
+    const out=el('div'); out.style.marginTop='10px'; p.appendChild(out);
+    const go=el('button','btn','Submit for checking'); go.style.marginTop='10px'; p.appendChild(go);
+    wrap.appendChild(p);
+
+    go.onclick=()=>{
+      const v=checkCode(task,ta.value);
+      if(!v.correct){out.innerHTML='<div class="note bad">'+v.why+'</div>';return;}
+      go.disabled=true; out.innerHTML='<div class="note good">'+v.why+'</div>';
+      endCard(box,score*25+60,`${score}/${qs.length} multiple choice, code round passed.`,()=>gameQuiz());
+    };
+  }
+}
+
+const CHECKS=[
+ [/for|while/,/<=\s*10|<\s*11/,/cout/],
+ [/%\s*2/,/even/,/odd/,/cout/],
+ [/int\s+sq\s*\(\s*int\s+(\w+)/,/return\s+(\w+)\s*\*\s*\1/],
+ [/reverse\s*\(|swap\s*\(/],
+ [/int\s+fact\s*\(\s*int/,/if|\?/,/\*\s*fact\s*\(|fact\s*\([^)]*-\s*1\s*\)\s*\*/],
+ [/vector\s*<\s*int\s*>/,/accumulate|\+=/,/return/]
+];
+function checkCode(task,code){
+  const c=code.replace(/\/\/.*|\/\*[\s\S]*?\*\//g,'');
+  const ok=CHECKS[GOLF.indexOf(task)].every(r=>r.test(c));
+  return {correct:ok,why:ok?'Looks right: the key parts are there.':'Something is missing. Re-read the task and the lesson. (This checks key parts, it does not compile.)'};
+}
+
+/* ---- Game 2: Debug Challenge ---- */
+function gameDebug(){
+  bumpPlay('debug');
+  const box=gameShell('Debug Challenge','Click the line that contains the bug.');
+  const set=shuffle(BUGS).slice(0,4); let i=0,score=0;
+  const wrap=el('div'); box.appendChild(wrap); step();
+  function step(){
+    if(i>=set.length) return endCard(box,score*45,`${score} of ${set.length} bugs found.`,gameDebug);
+    wrap.innerHTML='';
+    const b=set[i];
+    wrap.appendChild(el('div','mono',`Snippet ${i+1} / ${set.length}`)).style.cssText='color:var(--mute);font-size:13px;margin-bottom:8px';
+    const p=el('div','panel');
+    const pre=el('pre'); pre.style.background='transparent'; pre.style.border='0'; pre.style.padding='0';
+    b.lines.forEach((l,k)=>{
+      const d=el('div','line');
+      d.innerHTML='<span class="n">'+(k+1)+'</span><span>'+hl(l||' ')+'</span>';
+      d.onclick=()=>{
+        [...pre.querySelectorAll('.line')].forEach(x=>x.onclick=null);
+        pre.querySelectorAll('.line')[b.bug].classList.add('hit');
+        if(k!==b.bug)d.classList.add('miss'); else score++;
+        const n=el('div','note '+(k===b.bug?'good':'bad'));
+        n.textContent=(k===b.bug?'Correct. ':'Line '+(b.bug+1)+' was the bug. ')+b.why;
+        p.appendChild(n);
+        const nx=el('button','btn sm','Next'); nx.style.marginTop='10px'; nx.onclick=()=>{i++;step();}; p.appendChild(nx);
+      };
+      pre.appendChild(d);
+    });
+    p.appendChild(pre); wrap.appendChild(p);
+  }
+}
+
+/* ---- Game 3: Tower Build ---- */
+function gameTower(){
+  bumpPlay('tower');
+  const box=gameShell('Tower Build','Click blocks in the right order to build the program.');
+  const t=shuffle(TOWERS)[0];
+  let placed=[], pool=shuffle(t.lines);
+  const wrap=el('div'); box.appendChild(wrap); draw();
+  function draw(){
+    wrap.innerHTML='';
+    const p=el('div','panel');
+    p.appendChild(el('h3',null,'Goal: '+t.goal));
+    p.appendChild(el('label',null,'Your program'));
+    const slot=el('div','slotbox');
+    if(!placed.length) slot.innerHTML='<span style="color:var(--mute);font-size:13px">Click blocks below to add them here</span>';
+    placed.forEach((l,k)=>{const d=el('div','blk');d.innerHTML=hl(l);d.onclick=()=>{placed.splice(k,1);pool.push(l);draw();};slot.appendChild(d);});
+    p.appendChild(slot);
+    p.appendChild(el('label',null,'Available blocks'));
+    const box2=el('div');
+    pool.forEach((l,k)=>{const d=el('div','blk');d.innerHTML=hl(l);d.onclick=()=>{placed.push(l);pool.splice(k,1);draw();};box2.appendChild(d);});
+    if(!pool.length)box2.innerHTML='<span style="color:var(--mute);font-size:13px">All blocks used.</span>';
+    p.appendChild(box2);
+    const go=el('button','btn','Compile'); go.style.marginTop='12px'; go.disabled=pool.length>0;
+    go.onclick=()=>{
+      const same=a=>placed.length===a.length&&placed.every((l,k)=>l===a[k]);
+      const alt=t.lines.slice(), x=alt.indexOf('    n->data = v;');
+      if(x>=0)[alt[x],alt[x+1]]=[alt[x+1],alt[x]];
+      const ok=same(t.lines)||same(alt);
+      go.disabled=true;
+      const n=el('div','note '+(ok?'good':'bad'));
+      n.textContent= ok?'Compiled. The order is exactly right.':'Order is wrong. Check what has to come before what — declarations before use, braces matched.';
+      p.appendChild(n);
+      if(ok){ slot.style.pointerEvents='none'; endCard(box,120,'Tower built correctly.',gameTower); }
+      else { const r=el('button','btn sm ghost','Rebuild'); r.style.marginTop='10px'; r.onclick=()=>{placed=[];pool=shuffle(t.lines);draw();}; p.appendChild(r); }
+    };
+    p.appendChild(go); wrap.appendChild(p);
+  }
+}
+
+/* ---- Game 4: Memory Game ---- */
+function gameMemory(){
+  bumpPlay('memory');
+  const box=gameShell('Memory Game','Match each C++ term to its meaning.');
+  const set=shuffle(PAIRS).slice(0,8);
+  let cards=shuffle(set.flatMap((p,i)=>[{k:i,t:p[0]},{k:i,t:p[1]}]));
+  let up=[], found=0, moves=0, lock=false;
+  const p=el('div','panel'); box.appendChild(p);
+  const info=el('div','row sp'); info.style.marginBottom='10px'; p.appendChild(info);
+  const grid=el('div','mgrid'); p.appendChild(grid); draw();
+  function draw(){
+    info.innerHTML=`<div class="mono" style="font-size:13px;color:var(--mute)">${found}/8 pairs</div>
+                    <div class="mono" style="font-size:13px;color:var(--gold)">${moves} moves</div>`;
+    grid.innerHTML='';
+    cards.forEach((c,i)=>{
+      const d=el('div','mcard'+(c.done?' done':'')+(up.includes(i)?' up':''));
+      d.textContent=(c.done||up.includes(i))?c.t:'?';
+      if(!c.done&&!up.includes(i)) d.onclick=()=>flip(i);
+      grid.appendChild(d);
+    });
+  }
+  function flip(i){
+    if(lock||up.length>=2)return;
+    up.push(i); draw();
+    if(up.length===2){
+      moves++; lock=true;
+      const [a,b]=up;
+      setTimeout(()=>{
+        if(cards[a].k===cards[b].k){cards[a].done=cards[b].done=true;found++;}
+        up=[];lock=false;draw();
+        if(found===8) endCard(box,Math.max(40,160-moves*6),`All pairs matched in ${moves} moves.`,gameMemory);
+      },cards[a].k===cards[b].k?350:750);
+    }
+  }
+}
+
+/* ---- Game 5: Syntax Duel ---- */
+function gameDuel(){
+  bumpPlay('duel');
+  const box=gameShell('Syntax Duel','45 seconds. Go.');
+  const pool=shuffle(MCQ); let i=0,score=0,left=45,dead=false;
+  const p=el('div','panel'); box.appendChild(p);
+  const top=el('div','row sp'); top.style.marginBottom='12px'; p.appendChild(top);
+  const body=el('div'); p.appendChild(body);
+  const timer=S.timer=setInterval(()=>{left--;tick();if(left<=0)finish();},1000);
+  tick(); step();
+  function tick(){ top.innerHTML=`<div class="timer${left<=10?' hot':''}">${left}s</div>
+    <div class="mono" style="color:var(--gold);font-size:14px">${score} correct</div>`; }
+  function step(){
+    if(dead)return;
+    const r=pool[i%pool.length], m=mix(r[1],r[2]), q=[r[0],m.o,m.c]; i++;
+    body.innerHTML='';
+    body.appendChild(el('h3',null,q[0]));
+    q[1].forEach((o,k)=>{
+      const b=el('button','opt',o);
+      b.onclick=()=>{ if(dead)return; body.querySelectorAll('.opt').forEach(x=>x.disabled=true); if(k===q[2]){score++;b.classList.add('ok');}else{b.classList.add('no');}
+        setTimeout(step,180); };
+      body.appendChild(b);
+    });
+  }
+  function finish(){
+    dead=true; clearInterval(timer); body.innerHTML='';
+    endCard(box,score*20,`${score} correct in 45 seconds.`,gameDuel);
+  }
+}
+
+/* ---- Game 6: Code Golf ---- */
+function gameGolf(){
+  bumpPlay('golf');
+  const box=gameShell('Code Golf','Solve it in as few characters as you can.');
+  const t=shuffle(GOLF)[0];
+  const p=el('div','panel'); box.appendChild(p);
+  p.innerHTML=`<h3>${esc(t.task)}</h3><p style="color:var(--mute);font-size:13.5px;margin:0">Par: ${t.par} characters. Hint: ${esc(t.hint)}</p>`;
+  p.appendChild(el('label',null,'Your solution'));
+  const ta=el('textarea'); ta.rows=5; p.appendChild(ta);
+  const cnt=el('div','mono'); cnt.style.cssText='font-size:12px;color:var(--mute);margin-top:5px';
+  ta.oninput=()=>{const n=ta.value.replace(/\s+/g,' ').trim().length;
+    cnt.textContent=n+' chars '+(n<=t.par?'— under par':'— '+(n-t.par)+' over par');};
+  ta.oninput(); p.appendChild(cnt);
+  const out=el('div'); out.style.marginTop='10px'; p.appendChild(out);
+  const go=el('button','btn','Submit'); go.style.marginTop='10px'; p.appendChild(go);
+  go.onclick=()=>{
+    const v=checkCode(t,ta.value);
+    if(!v.correct){out.innerHTML='<div class="note bad">'+v.why+'</div>';return;}
+    const n=ta.value.replace(/\s+/g,' ').trim().length;
+    go.disabled=true; out.innerHTML='<div class="note good">Solved in '+n+' characters.</div>';
+    endCard(box,Math.max(30,140-Math.max(0,n-t.par)*2),`Par was ${t.par}, you shot ${n}.`,gameGolf);
+  };
+}
+
+/* ---- Game 7: Algorithm Race ---- */
+function gameAlgo(){
+  bumpPlay('algo');
+  const box=gameShell('Algorithm Race','60 seconds of complexity questions.');
+  const pool=shuffle(ALGO); let i=0,score=0,left=60,dead=false;
+  const p=el('div','panel'); box.appendChild(p);
+  const top=el('div','row sp'); top.style.marginBottom='12px'; p.appendChild(top);
+  const body=el('div'); p.appendChild(body);
+  const timer=S.timer=setInterval(()=>{left--;tick();if(left<=0)finish();},1000);
+  tick(); step();
+  function tick(){ top.innerHTML=`<div class="timer${left<=15?' hot':''}">${left}s</div>
+    <div class="mono" style="color:var(--gold);font-size:14px">${score} correct</div>`; }
+  function step(){
+    if(dead)return;
+    const r=pool[i%pool.length], m=mix(r[1],r[2]), q=[r[0],m.o,m.c,r[3]]; i++;
+    body.innerHTML=''; body.appendChild(el('h3',null,q[0]));
+    q[1].forEach((o,k)=>{
+      const b=el('button','opt',o);
+      b.onclick=()=>{ if(dead)return;
+        if(k===q[2])score++;
+        [...body.querySelectorAll('.opt')].forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('ok');});
+        if(k!==q[2])b.classList.add('no');
+        const n=el('div','note'); n.textContent=q[3]; body.appendChild(n);
+        setTimeout(step,900);
+      };
+      body.appendChild(b);
+    });
+  }
+  function finish(){dead=true;clearInterval(timer);body.innerHTML='';endCard(box,score*25,`${score} correct in 60 seconds.`,gameAlgo);}
+}
+
+/* ---- go ---- */
+render();
+</script>
+</body>
+</html>
